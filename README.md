@@ -107,3 +107,4 @@ npm test
 
 ## 📄 License
 MIT License. Built for researchers and scientific authors worldwide.
+# latex_agent
