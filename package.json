@@ -1,0 +1,260 @@
+{
+  "name": "researchwrite-ai",
+  "displayName": "ResearchWrite AI",
+  "description": "Professional AI-powered LaTeX academic writing and research assistance extension for Visual Studio Code",
+  "version": "0.1.0",
+  "publisher": "researchwrite",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Education",
+    "Formatters"
+  ],
+  "keywords": [
+    "latex",
+    "academic writing",
+    "research",
+    "groq",
+    "ai writing assistant",
+    "humanise",
+    "paper editor",
+    "overleaf"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "onLanguage:tex"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "researchwrite-sidebar",
+          "title": "ResearchWrite AI",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "researchwrite-sidebar": [
+        {
+          "type": "webview",
+          "id": "researchwrite.sidebarView",
+          "name": "Writing Assistant"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "researchwrite.humanise",
+        "title": "Humanise Academic Writing",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.improveTone",
+        "title": "Improve Academic Tone",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.improveClarity",
+        "title": "Improve Clarity and Flow",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.makeConcise",
+        "title": "Make Concise",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.academicExpand",
+        "title": "Academic Expansion (Elaborate Passage)",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.improveSection",
+        "title": "Section-Specific Polish",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.analyzeWriting",
+        "title": "Analyze Writing Quality",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.setApiKey",
+        "title": "Configure AI Provider API Key",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.testConnection",
+        "title": "Test AI Provider Connection",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.acceptRevision",
+        "title": "Accept Academic Revision",
+        "category": "ResearchWrite AI"
+      },
+      {
+        "command": "researchwrite.rejectRevision",
+        "title": "Reject Academic Revision",
+        "category": "ResearchWrite AI"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "researchwrite.editorSubmenu",
+          "group": "1_modification",
+          "when": "editorHasSelection && resourceExtname =~ /\\.(tex|latex)$/i"
+        }
+      ],
+      "researchwrite.editorSubmenu": [
+        {
+          "command": "researchwrite.humanise",
+          "group": "1_primary@1"
+        },
+        {
+          "command": "researchwrite.improveTone",
+          "group": "1_primary@2"
+        },
+        {
+          "command": "researchwrite.improveClarity",
+          "group": "1_primary@3"
+        },
+        {
+          "command": "researchwrite.makeConcise",
+          "group": "1_primary@4"
+        },
+        {
+          "command": "researchwrite.academicExpand",
+          "group": "1_primary@5"
+        },
+        {
+          "command": "researchwrite.improveSection",
+          "group": "1_primary@6"
+        },
+        {
+          "command": "researchwrite.analyzeWriting",
+          "group": "2_analysis@1"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "researchwrite.editorSubmenu",
+        "label": "ResearchWrite AI"
+      }
+    ],
+    "configuration": {
+      "title": "ResearchWrite AI",
+      "properties": {
+        "researchwrite.provider": {
+          "type": "string",
+          "enum": [
+            "groq",
+            "gemini",
+            "ollama"
+          ],
+          "default": "groq",
+          "description": "Primary AI provider for academic editing."
+        },
+        "researchwrite.groqModel": {
+          "type": "string",
+          "default": "llama-3.3-70b-versatile",
+          "description": "Groq model ID to use for academic rewriting.",
+          "enum": [
+            "llama-3.3-70b-versatile",
+            "llama-3.1-70b-versatile",
+            "llama-3.1-8b-instant",
+            "mixtral-8x7b-32768",
+            "gemma2-9b-it"
+          ]
+        },
+        "researchwrite.geminiModel": {
+          "type": "string",
+          "default": "gemini-2.0-flash",
+          "description": "Google Gemini model ID to use for academic rewriting."
+        },
+        "researchwrite.ollamaModel": {
+          "type": "string",
+          "default": "llama3.3",
+          "description": "Local Ollama model name to use."
+        },
+        "researchwrite.ollamaBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama local API base URL."
+        },
+        "researchwrite.academicStyle": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "concise",
+            "technical",
+            "natural",
+            "journal"
+          ],
+          "default": "formal",
+          "description": "Target academic writing style."
+        },
+        "researchwrite.editingStrength": {
+          "type": "string",
+          "enum": [
+            "subtle",
+            "moderate",
+            "substantial"
+          ],
+          "default": "moderate",
+          "description": "Degree of sentence restructuring and revision."
+        },
+        "researchwrite.showDiffPreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a side-by-side comparison before applying any revision to the document."
+        },
+        "researchwrite.preserveTerminology": {
+          "type": "boolean",
+          "default": true,
+          "description": "Strictly preserve domain-specific terminology without synonym replacement."
+        },
+        "researchwrite.preserveCitations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Strictly protect LaTeX citations and references."
+        },
+        "researchwrite.preserveEquations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Strictly protect math equations and symbols."
+        },
+        "researchwrite.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Sampling temperature. Lower values produce more precise, deterministic academic prose."
+        },
+        "researchwrite.requestTimeout": {
+          "type": "number",
+          "default": 45000,
+          "description": "Request timeout in milliseconds."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && node -e \"const fs=require('fs');const path=require('path');const src='src/prompts';const dst='dist/prompts';if(!fs.existsSync(dst))fs.mkdirSync(dst,{recursive:true});fs.readdirSync(src).forEach(f=>fs.copyFileSync(path.join(src,f),path.join(dst,f)));console.log('Prompts copied to dist/')\"",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run build:tests && node --test dist-test/tests/latex/*.test.js dist-test/tests/agents/*.test.js dist-test/tests/providers/*.test.js",
+    "build:tests": "tsc -p ./tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}

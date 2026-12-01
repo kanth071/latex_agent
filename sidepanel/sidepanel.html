@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research AI Assistant - Workspace</title>
+    <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+    <div class="sidepanel-container">
+        <!-- TOP HEADER -->
+        <header class="sp-header">
+            <div class="brand">
+                <span class="brand-avatar">AI</span>
+                <div class="brand-info">
+                    <h2>Research AI Assistant</h2>
+                    <span id="active-doc-badge" class="doc-badge">arXiv Research Paper</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-export-top" class="icon-btn" title="Export PDF Report">📥</button>
+            </div>
+        </header>
+
+        <!-- MAIN SPLIT WORKSPACE (Step 3 in Reference Image) -->
+        <main class="sp-workspace">
+            <!-- LEFT PANE: DOCUMENT PREVIEW WITH BOUNDING BOX HIGHLIGHTS -->
+            <section class="doc-preview-pane">
+                <div class="pane-header">
+                    <span class="pane-title">📄 Document Text &amp; Annotations</span>
+                    <span id="doc-pages-info" class="page-indicator">Page 1 of 1</span>
+                </div>
+
+                <div id="doc-content-viewer" class="doc-content-viewer">
+                    <!-- Dynamic Document Content with Bounding Box Highlights -->
+                    <div class="doc-page-card">
+                        <div class="page-badge">Page 1</div>
+                        <h3 id="preview-paper-title" class="paper-title">Loading document...</h3>
+                        
+                        <div id="annotated-paragraphs-container" class="paragraphs-flow">
+                            <!-- Populated dynamically with highlighted bounding boxes -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANE: INTERACTIVE SCHOLARLY ANALYSIS CARDS -->
+            <section class="analysis-cards-pane">
+                <div class="pane-header">
+                    <span class="pane-title">💡 Research Synthesis</span>
+                    <span id="analysis-model-tag" class="model-tag">Llama 3.3 70B</span>
+                </div>
+
+                <div class="cards-scroll-area">
+                    <!-- CARD 1: KEY FINDINGS & METHODOLOGY -->
+                    <div class="insight-card">
+                        <div class="card-title-row">
+                            <span class="card-icon">📌</span>
+                            <strong>Summarize the key findings and methodology</strong>
+                        </div>
+                        <div id="card-findings-content" class="card-body">
+                            <ul id="findings-list" class="findings-list">
+                                <li>Analyzing paper content...</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: METHODOLOGY OVERVIEW -->
+                    <div class="insight-card">
+                        <div class="card-title-row">
+                            <span class="card-icon">⚙️</span>
+                            <strong>Methodology &amp; Framework</strong>
+                        </div>
+                        <div id="card-methodology-content" class="card-body">
+                            <p id="methodology-text">Extracting experimental pipeline...</p>
+                        </div>
+                    </div>
+
+                    <!-- CARD 3: LIMITATIONS & RESEARCH GAPS -->
+                    <div class="insight-card">
+                        <div class="card-title-row">
+                            <span class="card-icon">⚠️</span>
+                            <strong>What are the limitations?</strong>
+                        </div>
+                        <div id="card-limitations-content" class="card-body">
+                            <ul id="limitations-list" class="limitations-list">
+                                <li>Extracting research constraints...</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- INTERACTIVE Q&A CARD -->
+                    <div class="interactive-chat-card">
+                        <div class="chat-history" id="chat-history">
+                            <div class="chat-message assistant">
+                                Ask any question about this research paper's methodology, benchmarks, or equations.
+                            </div>
+                        </div>
+
+                        <div class="chat-input-row">
+                            <input type="text" id="chat-input-box" placeholder="Ask a question..." autocomplete="off">
+                            <button id="btn-chat-mic" class="chat-icon-btn" title="Voice Input">🎙️</button>
+                            <button id="btn-chat-send" class="chat-send-btn" title="Send Question">➤</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: VIEW THE REPORT BUTTON -->
+                <footer class="sp-footer-actions">
+                    <button id="btn-view-report" class="view-report-btn">
+                        <span class="report-icon">📄</span>
+                        <span>View the report</span>
+                        <span class="arrow-down">⬇️</span>
+                    </button>
+                </footer>
+            </section>
+        </main>
+    </div>
+
+    <script src="../latex-engine.js"></script>
+    <script src="../pdf-reader.js"></script>
+    <script src="../groq-client.js"></script>
+    <script src="../report-generator.js"></script>
+    <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research AI Assistant - Document Intelligence &amp; Writing</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="logo-area">
+            <span class="logo-badge">AI</span>
+            <div class="header-titles">
+                <h1>Research AI Assistant</h1>
+                <p id="sub-header-status">Autonomous Screen Assistant</p>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <button type="button" class="tab-btn active" data-tab="tab-main">🔬 Writing &amp; Audit</button>
+            <button type="button" class="tab-btn" data-tab="tab-settings">⚙️ Settings</button>
+        </nav>
+    </header>
+
+    <main class="app-body">
+        <!-- TAB 1: MAIN OPERATIONS -->
+        <section id="tab-main" class="tab-content active">
+            <!-- DETECTED RESEARCH SCREEN CARD -->
+            <div class="detected-paper-card">
+                <div class="detected-header-row">
+                    <div class="detected-title-group">
+                        <span id="dot-connection" class="status-dot"></span>
+                        <strong id="sync-doc-title">Detecting active paper...</strong>
+                    </div>
+                    <!-- ACADEMIC STYLE DROPDOWN -->
+                    <select id="select-style" class="style-select" title="Target Academic Publishing Style">
+                        <option value="formal" selected>IEEE Formal</option>
+                        <option value="nature">Nature / Science</option>
+                        <option value="acm">ACM Technical</option>
+                        <option value="concise">Concise &amp; Direct</option>
+                    </select>
+                </div>
+                <div class="detected-meta-row">
+                    <span id="sync-status-details">Syncing with active browser editor...</span>
+                    <span id="badge-tab-status" class="status-pill pill-ready">Ready</span>
+                </div>
+                <div class="source-actions-bar">
+                    <button type="button" id="btn-resync-screen" class="source-pill-btn secondary">
+                        🔄 Resync Window
+                    </button>
+                    <span id="active-source-tag" class="source-tag">🌐 Auto Window Detection</span>
+                </div>
+            </div>
+
+            <!-- CHOOSE OPERATION (THE 3 OPTIONS REQUESTED BY USER) -->
+            <div class="options-label">CHOOSE OPERATION TO EXECUTE:</div>
+            <div class="operation-cards-grid">
+                <!-- OPTION 1: HUMANISE LATEX & PDF -->
+                <div class="op-card selected" data-op="humanise" id="card-op-humanise">
+                    <div class="op-card-radio"></div>
+                    <span class="op-card-icon">🚀</span>
+                    <div class="op-card-body">
+                        <strong>Humanise LaTeX / PDF</strong>
+                        <p>Refines LaTeX &amp; PDF prose cleanly while protecting equations &amp; citations</p>
+                    </div>
+                </div>
+
+                <!-- OPTION 2: PLAGIARISM CHECK -->
+                <div class="op-card" data-op="plagiarism" id="card-op-plagiarism">
+                    <div class="op-card-radio"></div>
+                    <span class="op-card-icon">🛡️</span>
+                    <div class="op-card-body">
+                        <strong>Plagiarism Check</strong>
+                        <p>Scans similarity score % &amp; generates Research Analysis (RA) report</p>
+                    </div>
+                </div>
+
+                <!-- OPTION 3: AI DETECTION -->
+                <div class="op-card" data-op="aidetect" id="card-op-aidetect">
+                    <div class="op-card-radio"></div>
+                    <span class="op-card-icon">🔍</span>
+                    <div class="op-card-body">
+                        <strong>AI Detection</strong>
+                        <p>Detects AI % via Sapling AI &amp; downloads full Research Analysis (RA) PDF</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ONE PROMINENT MAIN RUN BUTTON -->
+            <button type="button" id="btn-main-run" class="run-action-card">
+                <div class="run-card-top">
+                    <span id="run-button-text" class="run-text-badge">🚀 Run Humanise LaTeX</span>
+                    <span class="run-glow-icon">✨</span>
+                </div>
+                <div id="run-button-subdesc" class="run-card-desc">Fetches screen LaTeX directly and executes selected operation</div>
+            </button>
+
+            <!-- LOADING SPINNER -->
+            <div id="loading-state" class="loading-state hidden">
+                <div class="spinner"></div>
+                <div class="loading-text">
+                    <strong id="loading-title">Processing...</strong>
+                    <p id="loading-desc">Communicating with Groq API engine...</p>
+                </div>
+            </div>
+
+            <!-- RESULTS SECTION: OPTION 1 (HUMANISE) -->
+            <div id="res-humanise-area" class="result-box hidden">
+                <div class="card-header">
+                    <span class="card-title">✅ Humanised LaTeX Code</span>
+                    <span id="humanise-prot-badge" class="pill-badge pill-good">🛡️ Protected 0 equations</span>
+                </div>
+                <div class="diff-view-tabs">
+                    <button type="button" id="tab-show-revised" class="view-tab-btn active">Revised LaTeX</button>
+                    <button type="button" id="tab-show-diff" class="view-tab-btn">Visual Diff</button>
+                    <span id="humanise-model-tag" class="model-tag-small">Llama 3.3 70B</span>
+                </div>
+                <!-- TEXT VIEW -->
+                <textarea id="humanise-text-view" class="revised-textarea" readonly spellcheck="false"></textarea>
+                <!-- DIFF VIEW -->
+                <div id="humanise-diff-view" class="diff-box-container hidden"></div>
+                <!-- ACTIONS -->
+                <div class="card-footer-actions">
+                    <button type="button" id="btn-copy-humanised" class="action-btn primary-btn">📋 Copy Humanised LaTeX</button>
+                    <button type="button" id="btn-replace-overleaf" class="action-btn secondary-btn">✍️ Replace in Overleaf</button>
+                    <button type="button" id="btn-download-tex" class="action-btn secondary-btn">📥 Download .tex</button>
+                </div>
+            </div>
+
+            <!-- RESULTS SECTION: OPTION 2 (PLAGIARISM CHECK) -->
+            <div id="res-plagiarism-area" class="result-box hidden">
+                <div class="card-header">
+                    <span class="card-title">🛡️ Research Analysis (RA) Plagiarism Report</span>
+                    <span id="plag-status-badge" class="pill-badge pill-good">Low Similarity</span>
+                </div>
+                <div class="score-display-card">
+                    <div class="score-main">
+                        <div id="plag-score-num" class="score-big">4%</div>
+                        <div class="score-text">
+                            <strong>Similarity Index</strong>
+                            <p>Cross-referenced with Crossref, arXiv &amp; academic journals</p>
+                        </div>
+                    </div>
+                    <div class="sources-breakdown">
+                        <div class="source-row">
+                            <span>Scholarly Publications</span>
+                            <strong id="plag-pub-pct">3%</strong>
+                        </div>
+                        <div class="source-row">
+                            <span>Internet Sources</span>
+                            <strong id="plag-net-pct">1%</strong>
+                        </div>
+                        <div class="source-row">
+                            <span>Student Papers</span>
+                            <strong id="plag-student-pct">0%</strong>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="btn-download-plag-pdf" class="download-pdf-btn">
+                    📥 Download Plagiarism Report (Research Analysis PDF)
+                </button>
+            </div>
+
+            <!-- RESULTS SECTION: OPTION 3 (AI DETECTION) -->
+            <div id="res-aidetect-area" class="result-box hidden">
+                <div class="card-header">
+                    <span class="card-title">🔍 Academic Document AI Pattern Analysis</span>
+                    <span id="ai-status-badge" class="pill-badge pill-good">Human Scholar</span>
+                </div>
+                <div class="score-display-card">
+                    <div class="score-main">
+                        <div id="ai-score-num" class="score-big">3%</div>
+                        <div class="score-text">
+                            <strong>AI Pattern Indicator Index</strong>
+                            <p id="ai-sub-desc">Consistent with expert human academic authorship</p>
+                        </div>
+                    </div>
+                    <!-- Paragraph Breakdown Pills -->
+                    <div class="category-pills-row">
+                        <span id="badge-cnt-red" class="pill-badge pill-red">0 Red (Strong AI)</span>
+                        <span id="badge-cnt-yellow" class="pill-badge pill-yellow">0 Yellow (Uncertain)</span>
+                        <span id="badge-cnt-green" class="pill-badge pill-good">0 Green (Human)</span>
+                    </div>
+                    <div class="burstiness-bar">
+                        <div class="bar-label">
+                            <span>Sentence Variance (Burstiness):</span>
+                            <strong id="burstiness-val">Natural Human Variance</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IN-PAGE HIGHLIGHTING TOGGLE -->
+                <div class="highlight-controls-bar">
+                    <button type="button" id="btn-toggle-inpage-highlights" class="pill-action-btn active">
+                        👁️ Highlight Webpage Paragraphs [ON]
+                    </button>
+                    <span id="highlight-status-note" class="highlight-note">Click a paragraph below to jump to it</span>
+                </div>
+
+                <!-- FLAGGED PARAGRAPHS LIST (CLICKABLE JUMP-TO) -->
+                <div class="highlight-preview-box">
+                    <div class="box-title">Flagged Paragraph Excerpts (Tap to inspect)</div>
+                    <div id="ai-flagged-list" class="flagged-cards-scroll">
+                        <div class="flagged-card empty">All extracted paragraphs match human scholarly style.</div>
+                    </div>
+                </div>
+
+                <!-- THE TWO DISTINCT DOWNLOAD OPTIONS (OPTION A & OPTION B) -->
+                <div class="dual-download-group">
+                    <button type="button" id="btn-download-annotated-pdf" class="download-pdf-btn primary">
+                        Option A: 📥 Download Annotated Original PDF
+                    </button>
+                    <button type="button" id="btn-download-detailed-report" class="download-pdf-btn secondary">
+                        Option B: 📄 Download Detailed Analysis Report PDF
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SETTINGS -->
+        <section id="tab-settings" class="tab-content">
+            <!-- DEDICATED HUMANISER API SETUP (SEPARATE FOR HUMANISER ONLY) -->
+            <div class="settings-box humaniser-settings-card">
+                <div class="settings-header-row">
+                    <h3>✍️ Dedicated Humaniser API</h3>
+                    <span class="groq-tag" style="background:#0284c7;color:#fff;">Humaniser Tool Only</span>
+                </div>
+                <p class="settings-desc">Independent API used exclusively for humanising academic LaTeX &amp; text. Does not affect Detection or Plagiarism.</p>
+
+                <div class="form-group">
+                    <label for="select-humaniser-provider">Humaniser Provider</label>
+                    <select id="select-humaniser-provider">
+                        <option value="tohuman" selected>ToHuman.io API (https://tohuman.io/)</option>
+                        <option value="gemini">Google Gemini API</option>
+                        <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+                        <option value="custom">Custom Humaniser API / Proxy Endpoint</option>
+                        <option value="groq">Dedicated Groq Key</option>
+                        <option value="ollama">Ollama (Local LLM)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="grp-humaniser-key">
+                    <label for="input-humaniser-key">ToHuman.io API Key</label>
+                    <div class="input-with-toggle">
+                        <input type="password" id="input-humaniser-key" placeholder="Enter ToHuman.io API key..." autocomplete="off">
+                        <button type="button" id="btn-toggle-humaniser-key" class="eye-toggle" title="Show/Hide">👁️</button>
+                    </div>
+                    <small id="humaniser-key-hint">Enter your API key from <a href="https://tohuman.io/" target="_blank">tohuman.io</a> (Free 2,500 words/month included)</small>
+                </div>
+
+                <div class="form-group" id="grp-humaniser-intensity">
+                    <label for="select-humaniser-intensity">ToHuman.io Intensity</label>
+                    <select id="select-humaniser-intensity">
+                        <option value="medium" selected>Medium (Recommended - Balanced humanization)</option>
+                        <option value="subtle">Subtle (Light academic polish)</option>
+                        <option value="heavy">Heavy (Deep restructuring for stubborn AI patterns)</option>
+                        <option value="minimal">Minimal (Gentle phrasing adjustments)</option>
+                    </select>
+                </div>
+
+                <div class="form-group hidden" id="grp-humaniser-url">
+                    <label for="input-humaniser-url">Custom Endpoint URL</label>
+                    <input type="text" id="input-humaniser-url" placeholder="https://tohuman.io/api/v1/humanizations/sync">
+                </div>
+
+                <div class="form-group">
+                    <label for="input-humaniser-model">Humaniser Model / Route</label>
+                    <input type="text" id="input-humaniser-model" placeholder="tohuman-v1-sync">
+                </div>
+
+                <div class="settings-actions-row">
+                    <button type="button" id="btn-save-humaniser-key" class="save-key-btn">💾 Save Humaniser API</button>
+                    <button type="button" id="btn-test-humaniser-conn" class="test-conn-btn">🔌 Test Humaniser API</button>
+                </div>
+
+                <div id="humaniser-status-box" class="settings-status hidden"></div>
+            </div>
+
+            <!-- DEDICATED AI DETECTION API SETUP (SAPLING AI DETECTOR) -->
+            <div class="settings-box aidetect-settings-card">
+                <div class="settings-header-row">
+                    <h3>🔍 Dedicated AI Detection API</h3>
+                    <span class="groq-tag" style="background:#059669;color:#fff;">AI Detector Only</span>
+                </div>
+                <p class="settings-desc">Independent API used exclusively for AI-content detection and sentence probability scoring. Powered by Sapling AI Detector.</p>
+
+                <div class="form-group">
+                    <label for="select-aidetect-provider">AI Detection Provider</label>
+                    <select id="select-aidetect-provider">
+                        <option value="sapling" selected>Sapling AI Detector (https://sapling.ai/)</option>
+                        <option value="groq">Dedicated Groq Classifier</option>
+                        <option value="gemini">Google Gemini AI</option>
+                        <option value="local">Local / FastAPI Multi-Signal Engine</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="grp-aidetect-key">
+                    <label for="input-aidetect-key">Sapling API Key</label>
+                    <div class="input-with-toggle">
+                        <input type="password" id="input-aidetect-key" placeholder="Enter Sapling API key..." autocomplete="off">
+                        <button type="button" id="btn-toggle-aidetect-key" class="eye-toggle" title="Show/Hide">👁️</button>
+                    </div>
+                    <small id="aidetect-key-hint">Enter your API key from <a href="https://sapling.ai/docs/api/detector" target="_blank">sapling.ai</a> (Dedicated Academic AI Detector)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-aidetect-model">Detector Model / Engine</label>
+                    <input type="text" id="input-aidetect-model" placeholder="sapling-ai-detector-v1">
+                </div>
+
+                <div class="settings-actions-row">
+                    <button type="button" id="btn-save-aidetect-key" class="save-key-btn">💾 Save AI Detection API</button>
+                    <button type="button" id="btn-test-aidetect-conn" class="test-conn-btn">🔌 Test AI Detection API</button>
+                </div>
+
+                <div id="aidetect-status-box" class="settings-status hidden"></div>
+            </div>
+
+            <!-- DEDICATED PLAGIARISM CHECK & ANALYSIS API -->
+            <div class="settings-box">
+                <div class="settings-header-row">
+                    <h3>🛡️ Dedicated Plagiarism Check API</h3>
+                    <span class="groq-tag">Plagiarism Engine</span>
+                </div>
+                <p class="settings-desc">Used for similarity scoring, academic reference checking, and Research Analysis (RA) report generation.</p>
+
+                <div class="form-group">
+                    <label for="input-api-key">Plagiarism API Key (Groq)</label>
+                    <div class="input-with-toggle">
+                        <input type="password" id="input-api-key" placeholder="gsk_..." autocomplete="off">
+                        <button type="button" id="btn-toggle-key" class="eye-toggle" title="Show/Hide">👁️</button>
+                    </div>
+                    <small>Get a free Groq key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a></small>
+                </div>
+
+                <div class="settings-actions-row">
+                    <button type="button" id="btn-save-key" class="save-key-btn">💾 Save Plagiarism Key</button>
+                    <button type="button" id="btn-test-conn" class="test-conn-btn">🔌 Test Connection</button>
+                </div>
+
+                <div id="settings-status-box" class="settings-status hidden"></div>
+            </div>
+
+            <div class="ieee-compliance-card">
+                <h4>🏛️ IEEE &amp; Nature Standards Compliance</h4>
+                <p>Preserves mathematical truth, authentic sentence burstiness, and citation integrity for IEEE, Elsevier, Springer, and ACM manuscripts.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <span id="footer-status-text">Ready to fetch screen data</span>
+        <span class="footer-version">v2.0</span>
+    </footer>
+
+    <script src="../latex-engine.js"></script>
+    <script src="../pdf-reader.js"></script>
+    <script src="../humaniser-client.js"></script>
+    <script src="../aidetect-client.js"></script>
+    <script src="../groq-client.js"></script>
+    <script src="../report-generator.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>
